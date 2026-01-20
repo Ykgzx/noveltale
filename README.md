@@ -1,4 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Novel Reading Web Application
+
+This is a simple web application built with Next.js for reading novels. It features a clean layout, a navigation bar, and a page to display novels.
+
+## Features
+- User-friendly interface
+- Responsive design
+- Easy navigation
+
+## Getting Started
+
+### Prerequisites
+- Node.js
+- npm or yarn
+
+### Installation
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd <project-directory>
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   # or
+   yarn install
+   ```
+3. Run the development server:
+   ```bash
+   npm run dev
+   # or
+   yarn dev
+   ```
+
+### Usage
+- Navigate to `http://localhost:3000` to view the application.
+
+## License
+This project is licensed under the MIT License.
 
 ## Getting Started
 
