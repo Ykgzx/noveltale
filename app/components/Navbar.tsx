@@ -9,6 +9,7 @@ interface User {
   id: string;
   username: string;
   email: string;
+  profilePicture?: string; // เพิ่มฟิลด์นี้เพื่อรองรับรูปโปรไฟล์จริง
 }
 
 export default function Navbar() {
@@ -33,7 +34,7 @@ export default function Navbar() {
   const handleLogout = () => {
     localStorage.removeItem("user");
     setUser(null);
-    router.push("/login"); // หรือ redirect ไปหน้าแรกก็ได้
+    router.push("/login");
   };
 
   return (
@@ -52,22 +53,26 @@ export default function Navbar() {
       {/* Right side */}
       <div className="flex items-center gap-8 text-white">
         {user ? (
-          // Login แล้ว: แสดงชื่อผู้ใช้ + Logout
+          // Login แล้ว: แสดงรูปโปรไฟล์จริง + ชื่อผู้ใช้ + Logout
           <div className="flex items-center gap-6">
+            {/* ปุ่ม Logout */}
             <button
               onClick={handleLogout}
-              className=" px-6 py-2 rounded-md font-semibold transition transform hover:scale-105" 
+              className="px-6 py-2 rounded-md font-semibold transition transform hover:scale-105"
             >
               Logout
             </button>
-            <div className="flex items-center gap-6">
-              <span className="text-lg font-semibold">{user.username}</span>
+            {/* ชื่อผู้ใช้ + รูปโปรไฟล์ (คลิกไปหน้าโปรไฟล์) */}
+            <Link href="/profile" className="flex items-center gap-6 hover:opacity-90 transition">
+              <span className="text-lg font-semibold hidden md:block">
+                {user.username}
+              </span>
               <img
-                src="/ng.png" // เปลี่ยนเป็นรูปโปรไฟล์จริงของผู้ใช้ในอนาคตได้
-                alt="Profile"
-                className="w-12 h-12 rounded-full border-2 border-white object-cover"
+                src={user.profilePicture || "/ng.png"} // ใช้รูปจริงจาก DB หรือ fallback เป็น default
+                alt={`${user.username}'s profile`}
+                className="w-16 h-16 rounded-full border-2 border-white object-cover shadow-md"
               />
-            </div>
+            </Link>
           </div>
         ) : (
           // ยังไม่ได้ login: แสดง Login

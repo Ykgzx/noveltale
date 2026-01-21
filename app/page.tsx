@@ -46,7 +46,7 @@ export default function Home() {
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-gray-900 text-white pt-16 md:pt-20">
+      <main className="min-h-screen bg-gray-900 text-white pt-16 md:pt-24">
         {/* Hero Banner - Swiper Slider */}
         <section className="relative h-[450px] md:h-[550px] lg:h-[650px] overflow-hidden">
           <Swiper
