@@ -8,11 +8,13 @@ datasource db {
 }
 
 model User {
-  id             String   @id @default(auto()) @map("_id") @db.ObjectId
-  email          String   @unique
-  username       String   @unique
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  email          String    @unique
+  username       String    @unique
   password       String
-  profilePicture String?  // URL ของรูปโปรไฟล์ (optional)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  profilePicture String?   
+  otp            String?   
+  otpExpires     DateTime? 
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }

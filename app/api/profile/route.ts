@@ -4,7 +4,15 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { v2 as cloudinary } from "cloudinary";
 
-// ตั้งค่า Cloudinary ครั้งเดียว (ใช้ค่าจาก .env)
+// ตรวจสอบ env ก่อนตั้งค่า Cloudinary
+if (
+  !process.env.CLOUDINARY_CLOUD_NAME ||
+  !process.env.CLOUDINARY_API_KEY ||
+  !process.env.CLOUDINARY_API_SECRET
+) {
+  console.error("Cloudinary credentials missing in .env file!");
+}
+
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -15,14 +23,34 @@ const prisma = new PrismaClient();
 
 export async function PATCH(req: NextRequest) {
   try {
-    const formData = await req.formData();
+    // ตรวจสอบ Content-Type เพื่อเลือกวิธีอ่านข้อมูล
+    const contentType = req.headers.get("content-type") || "";
 
-    const username = formData.get("username") as string | null;
-    const email = formData.get("email") as string | null;
-    const password = formData.get("password") as string | null;
-    const profilePicture = formData.get("profilePicture") as File | null;
+    let username: string | null = null;
+    let email: string | null = null;
+    let password: string | null = null;
+    let profilePicture: File | null = null;
 
-    // ดึง userId จาก header (ส่งมาจาก frontend)
+    if (contentType.includes("multipart/form-data")) {
+      // กรณีอัปโหลดไฟล์ (ใช้ formData)
+      const formData = await req.formData();
+      username = formData.get("username") as string | null;
+      email = formData.get("email") as string | null;
+      password = formData.get("password") as string | null;
+      profilePicture = formData.get("profilePicture") as File | null;
+    } else if (contentType.includes("application/json")) {
+      // กรณีอัปเดตข้อมูลปกติ (ไม่มีไฟล์) ใช้ JSON
+      const body = await req.json();
+      username = body.username || null;
+      email = body.email || null;
+      password = body.password || null;
+    } else {
+      return NextResponse.json(
+        { error: "Content-Type ไม่ถูกต้อง (ต้องเป็น multipart/form-data หรือ application/json)" },
+        { status: 415 }
+      );
+    }
+
     const userId = req.headers.get("x-user-id");
     if (!userId) {
       return NextResponse.json({ error: "กรุณาเข้าสู่ระบบก่อน" }, { status: 401 });
@@ -33,7 +61,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "ไม่มีข้อมูลสำหรับอัปเดต" }, { status: 400 });
     }
 
-    // ตรวจสอบซ้ำ username/email (ถ้ามีการส่งมา)
+    // ตรวจสอบซ้ำ username/email
     if (username || email) {
       const existingUser = await prisma.user.findFirst({
         where: {
@@ -66,18 +94,22 @@ export async function PATCH(req: NextRequest) {
 
     // จัดการอัปโหลดรูปโปรไฟล์ไป Cloudinary
     if (profilePicture && profilePicture instanceof File && profilePicture.size > 0) {
+      if (!process.env.CLOUDINARY_CLOUD_NAME) {
+        throw new Error("Cloudinary credentials not configured");
+      }
+
       const bytes = await profilePicture.arrayBuffer();
       const buffer = Buffer.from(bytes);
 
       const uploadResult = await new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
           {
-            folder: "profiles", // สร้าง folder ใน Cloudinary ชื่อ profiles
-            public_id: `user_${userId}`, // ชื่อไฟล์ใช้ userId เพื่อแทนที่รูปเก่า
-            overwrite: true, // แทนที่รูปเก่าถ้ามี
+            folder: "profiles",
+            public_id: `user_${userId}`,
+            overwrite: true,
             resource_type: "image",
             transformation: [
-              { width: 400, height: 400, crop: "fill" }, // ทำให้เป็นสี่เหลี่ยมจัตุรัส
+              { width: 400, height: 400, crop: "fill" },
               { quality: "auto" },
               { fetch_format: "auto" },
             ],
@@ -91,7 +123,7 @@ export async function PATCH(req: NextRequest) {
       });
 
       const result = uploadResult as any;
-      updateData.profilePicture = result.secure_url; // ได้ URL แบบ https://res.cloudinary.com/...
+      updateData.profilePicture = result.secure_url;
     }
 
     // อัปเดตข้อมูลใน Prisma
@@ -111,12 +143,17 @@ export async function PATCH(req: NextRequest) {
       message: "อัปเดตโปรไฟล์สำเร็จ",
       user: updatedUser,
     });
-
-  } catch (error) {
-    console.error("Update profile error:", error);
-    return NextResponse.json({ error: "เกิดข้อผิดพลาดในการอัปเดตโปรไฟล์" }, { status: 500 });
+  } catch (error: any) {
+    console.error("Update profile error:", error.message || error);
+    return NextResponse.json(
+      {
+        error:
+          error.message ||
+          "เกิดข้อผิดพลาดในการอัปเดตโปรไฟล์ (ตรวจสอบ console server เพื่อดูรายละเอียด)",
+      },
+      { status: 500 }
+    );
   } finally {
-    // ปิดการเชื่อมต่อ Prisma (ดีสำหรับ production)
     await prisma.$disconnect();
   }
 }

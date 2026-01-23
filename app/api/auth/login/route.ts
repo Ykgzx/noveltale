@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // สร้าง response สำเร็จ (ไม่ส่ง password กลับไป!)
+    // สร้าง response สำเร็จ (เพิ่ม profilePicture ด้วย!)
     return NextResponse.json(
       {
         message: "เข้าสู่ระบบสำเร็จ",
@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
           id: user.id,
           email: user.email,
           username: user.username,
+          profilePicture: user.profilePicture, // ← เพิ่มบรรทัดนี้เพื่อส่งรูปโปรไฟล์กลับไป
           createdAt: user.createdAt,
         },
       },

@@ -32,13 +32,14 @@ export default function LoginPage() {
       }
 
       setSuccess(true);
-      // เก็บข้อมูลผู้ใช้ชั่วคราว (เช่น localStorage) - ในอนาคตใช้ JWT หรือ session
+
+      // เก็บข้อมูลผู้ใช้ครบทุกฟิลด์ลง localStorage (รวม profilePicture ด้วย)
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      // redirect ไปหน้าแรกหรือ dashboard
+      // redirect ไปหน้าแรกหรือ dashboard หลังแสดง success
       setTimeout(() => {
-        window.location.href = "/"; // หรือใช้ next/navigation สำหรับ router.push('/')
-      }, 1000);
+        window.location.href = "/"; // หรือใช้ router.push('/') ถ้าใช้ next/navigation
+      }, 1500); // หน่วงเวลาให้เห็นข้อความ success ก่อน
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -61,7 +62,7 @@ export default function LoginPage() {
         {/* แสดง success */}
         {success && (
           <div className="bg-green-900/50 border border-green-500 text-green-200 px-4 py-3 rounded-lg text-center">
-            เข้าสู่ระบบสำเร็จ! กำลังเปลี่ยนหน้า...
+            เข้าสู่ระบบสำเร็จ! กำลังเปลี่ยนไปหน้าแรก...
           </div>
         )}
 
@@ -106,7 +107,7 @@ export default function LoginPage() {
           <div className="flex gap-2">
             <p>Don't have an account?</p>
             <Link href="/signup" className="text-blue-400 hover:underline">
-                Sign Up
+              Sign Up
             </Link>
           </div>
         </div>
