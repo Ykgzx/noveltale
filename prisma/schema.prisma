@@ -18,3 +18,14 @@ model User {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 }
+
+model Book {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  title          String
+  category       String
+  status         String
+  coverImage     String?
+  bookFileUrl    String?   // URL ของไฟล์หนังสือ (PDF/EPUB) จาก Cloudinary
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
